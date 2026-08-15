@@ -69,11 +69,11 @@ a {
   width: min(48vw, 640px);
   aspect-ratio: 1;
   position: absolute;
-  right: -10vw;
+  right: -7vw;
   top: 8vh;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  box-shadow: 0 0 0 70px rgba(36, 116, 90, 0.025), 0 0 0 140px rgba(36, 116, 90, 0.025);
+  background: url("FiraWenKaiMono-logo.png") center / contain no-repeat;
+  opacity: 0.09;
+  pointer-events: none;
 }
 
 nav {
@@ -85,10 +85,17 @@ nav {
 }
 
 .wordmark {
-  border: 1px solid var(--ink);
-  padding: 7px 9px 5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+}
+
+.wordmark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .nav-links {
@@ -127,6 +134,41 @@ h1 {
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.055em;
+}
+
+.title-row {
+  display: flex;
+  gap: 22px;
+  align-items: flex-end;
+  margin-bottom: 20px;
+}
+
+.title-row h1 {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.github-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 8px 11px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.github-link:hover {
+  color: var(--jade);
+  border-color: var(--jade);
+}
+
+.github-link svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
 }
 
 h1 span,
@@ -434,6 +476,16 @@ footer p {
 @media (max-width: 700px) {
   .hero {
     min-height: 620px;
+  }
+
+  .title-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .github-link {
+    margin-bottom: 0;
   }
 
   .nav-links {

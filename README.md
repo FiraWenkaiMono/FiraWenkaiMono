@@ -31,8 +31,8 @@ uv run python scripts/build_fonts.py
 uv run python scripts/build_fonts.py --fontforge /path/to/fontforge
 ```
 
-成品输出到 `dist/`：Light 300、Regular 400、Medium 500，以及包含三款字体的
-`FiraWenKaiMono.zip`。合并时以 Fira Code
+成品输出到 `dist/`：Light 300、Regular 400、Medium 500，以及包含三款字体和
+`OFL.txt` 的 `FiraWenKaiMono.zip`。合并时以 Fira Code
 为主，重叠码位保留 Fira Code 字形；中文轮廓等比放大至 1.20 倍，同时字符单元仍保持
 西文的两倍宽。构建结束后会自动检查字体命名、字重、常用中西文字符、轮廓缩放、
 2:1 宽度和 Fira Code 的 GSUB 连字表。
@@ -47,7 +47,8 @@ uv run python -m http.server 8000 --directory _site
 ```
 
 打开 <http://localhost:8000/>。生成的 `_site/` 与 GitHub Pages 最终发布的目录结构一致：
-演示首页位于根路径，字体与下载包位于 `_site/fonts/`。
+演示首页位于根路径，字体与 `OFL.txt` 位于 `_site/fonts/`；页面主标题旁的 GitHub
+图标链接指向仓库，下载入口指向 GitHub Releases。
 
 ## 字形来源与许可
 
@@ -55,4 +56,4 @@ uv run python -m http.server 8000 --directory _site
 - 中文及其他补充字符：[LXGW WenKai / 霞鹜文楷](https://github.com/lxgw/LxgwWenKai)，其字形亦源自 Klee 项目
 
 两套源字体均以 [SIL Open Font License 1.1](https://openfontlicense.org/) 发布；
-合并字体的名称表中保留了版权归属和许可证信息。
+合并字体的名称表中保留了版权归属和许可证信息，完整许可证正文见 [OFL.txt](OFL.txt)。

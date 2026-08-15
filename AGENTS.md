@@ -17,6 +17,9 @@
 ## 目录与入口
 
 - `source/`：六个由 Git LFS 跟踪的上游 TTF，包含 Light、Regular、Medium 三组配对源字体。
+- `pages/FiraWenKaiMono-logo.png`：项目主 Logo 的透明 PNG；以代码尖括号、东方笔势和
+  暖杏色印记表现中西文字体的结合，同时用作 Pages 导航标志、favicon 和 Hero 背景水印。
+- `OFL.txt`：字体随附的 SIL Open Font License 1.1 正文及上游版权归属；必须随字体包发布。
 - `scripts/build_fonts.py`：面向使用者的构建及验证入口。
 - `scripts/merge_fontforge.py`：由 FontForge 内置 Python 解释器执行的合并工作脚本。
 - `dist/`：生成的三款 TTF 和 `FiraWenKaiMono.zip`；不要手工修改这些产物，应通过
@@ -66,7 +69,7 @@ uv sync
 uv run python scripts/build_fonts.py
 ```
 
-构建成功后必须同时生成 `dist/FiraWenKaiMono.zip`，其中只包含三个 TTF 文件。
+构建成功后必须同时生成 `dist/FiraWenKaiMono.zip`，其中包含三个 TTF 文件和 `OFL.txt`。
 
 FontForge 不在 `PATH` 时：
 
@@ -109,9 +112,11 @@ uv run python -m http.server 8000 --directory _site
 - Pull Request：构建、验证并上传字体 ZIP，不部署 Pages。
 - 推送到 `main` 或手动触发：执行完整构建、创建 GitHub Release，并部署 Pages。
 - checkout 步骤必须设置 `lfs: true`，否则构建读取到的只是 LFS 指针文件。
-- Pages 站点首页直接位于 `_site/index.html`，字体与 ZIP 位于 `_site/fonts/`；
-  `pages/style.css` 和下载链接必须使用相对的 `fonts/` 路径。
-- ZIP 同时作为普通 Actions artifact 上传，并复制进 Pages 站点供演示页直接下载。
+- Pages 站点首页直接位于 `_site/index.html`，字体与 `OFL.txt` 位于 `_site/fonts/`；
+  `pages/style.css` 必须使用相对的 `fonts/` 路径。
+- 页面主标题旁使用带 GitHub Logo 的独立链接跳转到仓库，下载入口链接到 GitHub
+  Releases 页面；ZIP 不复制进 Pages 站点。
+- ZIP 作为普通 Actions artifact 上传，并作为 GitHub Release 附件发布。
 - Release 使用 `build-<run_number>` 标签和对应标题，附带 `FiraWenKaiMono.zip`，并标记为
   latest；重复执行同一次 workflow run 时必须复用已有 Release，不能因标签重复而失败。
 - Release job 只应获得 `actions: read` 和 `contents: write`；其他 job 不应获得仓库内容写权限。

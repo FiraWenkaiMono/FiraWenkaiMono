@@ -17,6 +17,7 @@ import uharfbuzz as hb
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "source"
 WORKER = Path(__file__).with_name("merge_fontforge.py")
+LICENSE = ROOT / "OFL.txt"
 STYLES = {"Light": 300, "Regular": 400, "Medium": 500}
 CJK_SCALE = 1.20
 
@@ -116,6 +117,9 @@ def main() -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
     outputs = []
 
+    if not LICENSE.is_file():
+        raise SystemExit("缺少 SIL Open Font License：OFL.txt")
+
     for style, weight in STYLES.items():
         latin = SOURCE_DIR / f"FiraCode-{style}.ttf"
         cjk = SOURCE_DIR / f"LXGWWenKaiMono-{style}.ttf"
@@ -158,12 +162,14 @@ def main() -> int:
         with ZipFile(temporary, "w", ZIP_DEFLATED, compresslevel=6) as bundle:
             for output in outputs:
                 bundle.write(output, output.name)
+            bundle.write(LICENSE, LICENSE.name)
         temporary.replace(archive)
     finally:
         temporary.unlink(missing_ok=True)
 
     with ZipFile(archive) as bundle:
-        if set(bundle.namelist()) != {output.name for output in outputs}:
+        expected = {output.name for output in outputs} | {LICENSE.name}
+        if set(bundle.namelist()) != expected:
             raise ValueError(f"{archive.name}: 文件列表不正确")
         if damaged := bundle.testzip():
             raise ValueError(f"{archive.name}: 压缩文件损坏（{damaged}）")
@@ -175,4 +181,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

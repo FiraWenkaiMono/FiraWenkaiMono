@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Fira WenKai Mono 中西文编程字体演示" />
+    <title>Fira WenKai Mono — 字体演示</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav>
+        <a class="wordmark" href="#top">FWKM</a>
+        <div class="nav-links">
+          <a href="#weights">字重</a>
+          <a href="#code">代码</a>
+          <a href="#tester">试写</a>
+          <a href="fonts/FiraWenKaiMono.zip" download>下载</a>
+        </div>
+      </nav>
+
+      <div id="top" class="hero-copy">
+        <h1><span>Fira Code ×</span><em>霞鹜文楷等宽</em></h1>
+        <p class="hero-slogan">代码有骨，文字有温度。</p>
+        <p class="intro">
+          一套兼顾编程效率与中文阅读气质的等宽字体。西文保留 Fira Code
+          的清晰结构与连字，中文取自霞鹜文楷等宽。
+        </p>
+      </div>
+
+      <div class="glyph-ribbon" aria-hidden="true">
+        <span>{ }</span><span>文</span><span>=&gt;</span><span>字</span><span>!=</span><span>体</span>
+      </div>
+    </header>
+
+    <main>
+      <section id="weights" class="section weights">
+        <div class="section-heading">
+          <h2>Three weights</h2>
+          <p class="section-subtitle">轻重之间，保持同一种节奏</p>
+        </div>
+
+        <article class="weight-sample light">
+          <div class="weight-meta"><b>Light</b><span>300</span></div>
+          <p>山光悦鸟性，潭影空人心。 The quick brown fox jumps over 0123456789.</p>
+        </article>
+        <article class="weight-sample regular">
+          <div class="weight-meta"><b>Regular</b><span>400</span></div>
+          <p>山光悦鸟性，潭影空人心。 The quick brown fox jumps over 0123456789.</p>
+        </article>
+        <article class="weight-sample medium">
+          <div class="weight-meta"><b>Medium</b><span>500</span></div>
+          <p>山光悦鸟性，潭影空人心。 The quick brown fox jumps over 0123456789.</p>
+        </article>
+      </section>
+
+      <section id="code" class="section code-section">
+        <div class="section-heading inverse">
+          <h2>Made for code</h2>
+          <p class="section-subtitle">中英文，自然写在同一行</p>
+        </div>
+
+        <div class="editor" role="img" aria-label="中英文代码字体示例">
+          <div class="editor-bar">
+            <div class="traffic"><i></i><i></i><i></i></div>
+            <span>hello.py</span>
+            <span>UTF-8</span>
+          </div>
+          <pre><code><span class="line"><i>1</i><b>def</b> <em>greet</em>(name: <u>str</u>) -&gt; <u>str</u>:</span>
+<span class="line"><i>2</i>    <q>"""向世界认真地问好。"""</q></span>
+<span class="line"><i>3</i>    message = <q>f"你好，{name}！"</q></span>
+<span class="line"><i>4</i>    <b>return</b> message  <small># =&gt; 温柔且清晰</small></span>
+<span class="line"><i>5</i></span>
+<span class="line"><i>6</i><b>if</b> __name__ == <q>"__main__"</q>:</span>
+<span class="line"><i>7</i>    print(greet(<q>"世界"</q>))</span></code></pre>
+        </div>
+      </section>
+
+      <section id="tester" class="section tester-section">
+        <div class="section-heading">
+          <h2>Type tester</h2>
+          <p class="section-subtitle">写点什么，感受它的呼吸</p>
+        </div>
+
+        <div class="controls" aria-label="字体试写控制">
+          <label>
+            字号 <output id="size-output">42px</output>
+            <input id="size" type="range" min="18" max="88" value="42" />
+          </label>
+          <label>
+            字重
+            <select id="weight">
+              <option value="300">Light 300</option>
+              <option value="400" selected>Regular 400</option>
+              <option value="500">Medium 500</option>
+            </select>
+          </label>
+        </div>
+        <div
+          id="sample"
+          class="type-area"
+          contenteditable="true"
+          role="textbox"
+          aria-label="可编辑字体示例"
+          spellcheck="false"
+        >春风又绿江南岸 · const answer = 42;</div>
+        <p class="hint">点击文字即可编辑 · 支持中文 / English / 0123 / =&gt; != ===</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Fira WenKai Mono</p>
+      <p>为屏幕上的每一个字符，留出恰好的位置。</p>
+    </footer>
+
+    <script src="demo.js"></script>
+  </body>
+</html>

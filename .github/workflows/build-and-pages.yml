@@ -1,0 +1,90 @@
+name: Build fonts and deploy demo
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and package fonts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          lfs: true
+
+      - name: Install FontForge
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes fontforge
+          fontforge --version
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.5"
+          python-version: "3.9"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Sync locked Python environment
+        run: uv sync --locked
+
+      - name: Build, validate, and package fonts
+        run: uv run python scripts/build_fonts.py
+
+      - name: Upload font ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: FiraWenKaiMono-fonts
+          path: dist/FiraWenKaiMono.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Assemble demo site
+        if: github.event_name != 'pull_request'
+        run: uv run python scripts/prepare_pages.py
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

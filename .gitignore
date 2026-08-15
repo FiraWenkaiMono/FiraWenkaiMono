@@ -1,0 +1,17 @@
+# Generated fonts and deployment staging
+dist/
+_site/
+
+# Python and uv environments
+.venv/
+__pycache__/
+*.py[cod]
+.uv-cache/
+.pytest_cache/
+.ruff_cache/
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

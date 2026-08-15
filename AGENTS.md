@@ -111,4 +111,6 @@ uv run python -m http.server 8000 --directory _site
 - Pages 站点首页直接位于 `_site/index.html`，字体与 ZIP 位于 `_site/fonts/`；
   `pages/style.css` 和下载链接必须使用相对的 `fonts/` 路径。
 - ZIP 同时作为普通 Actions artifact 上传，并复制进 Pages 站点供演示页直接下载。
+- 仓库 Pages 必须预先选择 GitHub Actions 作为发布源。当前静态站点直接使用
+  `upload-pages-artifact` 和 `deploy-pages`，不需要 `configure-pages` 查询站点元数据。
 - 更新工作流 action 版本时优先参考各 action 的官方仓库与 GitHub Pages 官方文档。

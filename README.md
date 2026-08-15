@@ -49,16 +49,6 @@ uv run python -m http.server 8000 --directory _site
 打开 <http://localhost:8000/>。生成的 `_site/` 与 GitHub Pages 最终发布的目录结构一致：
 演示首页位于根路径，字体与下载包位于 `_site/fonts/`。
 
-## GitHub Actions 与 Pages
-
-`.github/workflows/build-and-pages.yml` 会在推送到 `main`、Pull Request 或手动触发时
-通过 Git LFS 拉取源字体并执行构建。ZIP 会作为 `FiraWenKaiMono-fonts` 工作流产物
-保留 30 天；推送到 `main`
-或手动运行时，还会把演示页、三款 TTF 和 ZIP 部署到 GitHub Pages。
-
-首次使用前，在仓库的 **Settings → Pages → Build and deployment → Source** 中选择
-**GitHub Actions**。Pull Request 只执行构建验证，不部署 Pages。
-
 ## 字形来源与许可
 
 - 西文与编程连字：[Fira Code](https://github.com/tonsky/FiraCode)

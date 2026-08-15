@@ -23,7 +23,8 @@
   构建脚本重建。
 - `pages/`：GitHub Pages 静态站点源码，`index.html` 直接作为站点首页。
 - `scripts/prepare_pages.py`：将 Pages 源码与字体产物组装到 `_site/`。
-- `.github/workflows/build-and-pages.yml`：CI 构建、ZIP 产物上传和 Pages 部署流程。
+- `.github/workflows/build-and-pages.yml`：CI 构建、ZIP 产物上传、Release 发布和 Pages
+  部署流程。
 
 ## 构建规则
 
@@ -106,11 +107,14 @@ uv run python -m http.server 8000 --directory _site
 ## GitHub Actions
 
 - Pull Request：构建、验证并上传字体 ZIP，不部署 Pages。
-- 推送到 `main` 或手动触发：执行完整构建并部署 Pages。
+- 推送到 `main` 或手动触发：执行完整构建、创建 GitHub Release，并部署 Pages。
 - checkout 步骤必须设置 `lfs: true`，否则构建读取到的只是 LFS 指针文件。
 - Pages 站点首页直接位于 `_site/index.html`，字体与 ZIP 位于 `_site/fonts/`；
   `pages/style.css` 和下载链接必须使用相对的 `fonts/` 路径。
 - ZIP 同时作为普通 Actions artifact 上传，并复制进 Pages 站点供演示页直接下载。
+- Release 使用 `build-<run_number>` 标签和对应标题，附带 `FiraWenKaiMono.zip`，并标记为
+  latest；重复执行同一次 workflow run 时必须复用已有 Release，不能因标签重复而失败。
+- Release job 只应获得 `actions: read` 和 `contents: write`；其他 job 不应获得仓库内容写权限。
 - 仓库 Pages 必须预先选择 GitHub Actions 作为发布源。当前静态站点直接使用
   `upload-pages-artifact` 和 `deploy-pages`，不需要 `configure-pages` 查询站点元数据。
 - 更新工作流 action 版本时优先参考各 action 的官方仓库与 GitHub Pages 官方文档。

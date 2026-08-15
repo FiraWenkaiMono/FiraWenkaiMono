@@ -66,6 +66,40 @@ jobs:
         with:
           path: _site
 
+  release:
+    name: Publish GitHub Release
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+
+    steps:
+      - name: Download font ZIP
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: FiraWenKaiMono-fonts
+          path: release
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: build-${{ github.run_number }}
+          RELEASE_TITLE: "Fira WenKai Mono Build #${{ github.run_number }}"
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; keeping the existing release."
+            exit 0
+          fi
+
+          gh release create "$RELEASE_TAG" release/FiraWenKaiMono.zip \
+            --target "$GITHUB_SHA" \
+            --title "$RELEASE_TITLE" \
+            --notes "Automated font build from commit $GITHUB_SHA." \
+            --latest
+
   deploy:
     name: Deploy GitHub Pages
     if: github.event_name != 'pull_request'

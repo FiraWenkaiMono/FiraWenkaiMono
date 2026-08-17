@@ -19,7 +19,7 @@ SOURCE_DIR = ROOT / "source"
 WORKER = Path(__file__).with_name("merge_fontforge.py")
 LICENSE = ROOT / "OFL.txt"
 STYLES = {"Light": 300, "Regular": 400, "Medium": 500}
-CJK_SCALE = 1.20
+CJK_SCALE = 1.15
 
 
 def validate_font(path: Path, style: str, weight: int) -> None:

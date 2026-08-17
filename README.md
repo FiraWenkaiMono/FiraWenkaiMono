@@ -34,8 +34,9 @@ uv run python scripts/build_fonts.py --fontforge /path/to/fontforge
 成品输出到 `dist/`：Light 300、Regular 400、Medium 500，以及包含三款字体和
 `OFL.txt` 的 `FiraWenKaiMono.zip`。合并时以 Fira Code
 为主，重叠码位保留 Fira Code 字形；中文轮廓等比放大至 1.15 倍，同时字符单元仍保持
-西文的两倍宽。构建结束后会自动检查字体命名、字重、常用中西文字符、轮廓缩放、
-2:1 宽度和 Fira Code 的 GSUB 连字表。
+西文的两倍宽。缩放后会根据代表字符的轮廓中心自动垂直平移，使中文与西文大写、数字
+保持一致的视觉中心。构建结束后会自动检查字体命名、字重、常用中西文字符、轮廓缩放、
+视觉中心、2:1 宽度和 Fira Code 的 GSUB 连字表。
 
 ## 演示网页
 

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from statistics import median
 import sys
 
 import fontforge
@@ -21,13 +22,27 @@ LICENSE = (
 )
 
 
+def median_vertical_center(font, characters: str) -> float:
+    centers = []
+    for character in characters:
+        x_min, y_min, x_max, y_max = font[ord(character)].boundingBox()
+        if x_max > x_min and y_max > y_min:
+            centers.append((y_min + y_max) / 2)
+    if not centers:
+        raise ValueError("无法计算字体视觉中心")
+    return median(centers)
+
+
 def main() -> None:
-    if len(sys.argv) != 7:
+    if len(sys.argv) != 9:
         raise SystemExit(
-            "usage: merge_fontforge.py LATIN CJK OUTPUT STYLE WEIGHT CJK_SCALE"
+            "usage: merge_fontforge.py LATIN CJK OUTPUT STYLE WEIGHT CJK_SCALE "
+            "LATIN_CENTER_SAMPLE CJK_CENTER_SAMPLE"
         )
 
-    latin_path, cjk_path, output, style, weight, scale = sys.argv[1:]
+    latin_path, cjk_path, output, style, weight, scale, latin_sample, cjk_sample = (
+        sys.argv[1:]
+    )
     postscript = f"FiraWenKaiMono-{style}"
     full_name = f"{FAMILY} {style}"
 
@@ -37,6 +52,11 @@ def main() -> None:
         cjk.em = latin.em
         cjk.selection.all()
         cjk.transform(psMat.scale(float(scale)))
+
+        latin_center = median_vertical_center(latin, latin_sample)
+        cjk_center = median_vertical_center(cjk, cjk_sample)
+        cjk.selection.all()
+        cjk.transform(psMat.translate(0, round(latin_center - cjk_center)))
 
         target_width = latin[ord("A")].width * 2
         width_scale = target_width / cjk[ord("中")].width
@@ -86,4 +106,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

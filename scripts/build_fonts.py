@@ -7,6 +7,7 @@ import argparse
 import os
 from pathlib import Path
 import shutil
+from statistics import median
 import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -20,6 +21,17 @@ WORKER = Path(__file__).with_name("merge_fontforge.py")
 LICENSE = ROOT / "OFL.txt"
 STYLES = {"Light": 300, "Regular": 400, "Medium": 500}
 CJK_SCALE = 1.15
+LATIN_CENTER_SAMPLE = "HO08"
+CJK_CENTER_SAMPLE = "中文字体代码国田日月山水天地人大小上下左右东西南北春风明永回口目木"
+
+
+def glyph_box(
+    font: TTFont, cmap: dict[int, str], character: str
+) -> tuple[int, int, int, int]:
+    glyph = font["glyf"][cmap[ord(character)]]
+    if glyph.isComposite():
+        glyph.recalcBounds(font["glyf"])
+    return glyph.xMin, glyph.yMin, glyph.xMax, glyph.yMax
 
 
 def validate_font(path: Path, style: str, weight: int) -> None:
@@ -47,7 +59,8 @@ def validate_font(path: Path, style: str, weight: int) -> None:
         cmap = font.getBestCmap()
         if not cmap:
             raise ValueError(f"{path.name}: 没有 Unicode cmap")
-        missing = [character for character in "A0中文，" if ord(character) not in cmap]
+        required = dict.fromkeys("A，" + LATIN_CENTER_SAMPLE + CJK_CENTER_SAMPLE)
+        missing = [character for character in required if ord(character) not in cmap]
         if missing:
             raise ValueError(f"{path.name}: 缺少字符：{' '.join(missing)}")
 
@@ -57,6 +70,25 @@ def validate_font(path: Path, style: str, weight: int) -> None:
         if cjk_width != latin_width * 2:
             raise ValueError(
                 f"{path.name}: 宽度比例不是 2:1（A={latin_width}, 中={cjk_width}）"
+            )
+
+        latin_boxes = [
+            glyph_box(font, cmap, character) for character in LATIN_CENTER_SAMPLE
+        ]
+        cjk_boxes = [glyph_box(font, cmap, character) for character in CJK_CENTER_SAMPLE]
+        latin_center = median((box[1] + box[3]) / 2 for box in latin_boxes)
+        cjk_center = median((box[1] + box[3]) / 2 for box in cjk_boxes)
+        center_delta = cjk_center - latin_center
+        if abs(center_delta) > 2:
+            raise ValueError(
+                f"{path.name}: 中英文视觉中心相差 {center_delta:.1f}，允许范围为 ±2"
+            )
+
+        cjk_horizontal_center = median((box[0] + box[2]) / 2 for box in cjk_boxes)
+        if abs(cjk_horizontal_center - cjk_width / 2) > 20:
+            raise ValueError(
+                f"{path.name}: 中文轮廓未在字符单元中水平居中"
+                f"（轮廓中心 {cjk_horizontal_center:.1f}，字符中心 {cjk_width / 2:.1f}）"
             )
 
         with TTFont(SOURCE_DIR / f"LXGWWenKaiMono-{style}.ttf") as source:
@@ -92,7 +124,8 @@ def validate_font(path: Path, style: str, weight: int) -> None:
 
         print(
             f"  ✓ {path.name}: {len(cmap):,} 字符，字重 {weight}，"
-            f"半角/全角 {latin_width}/{cjk_width}，中文轮廓 {CJK_SCALE:.2f}×，连字正常"
+            f"半角/全角 {latin_width}/{cjk_width}，中文轮廓 {CJK_SCALE:.2f}×，"
+            f"视觉中心差 {center_delta:+.1f}，连字正常"
         )
 
 
@@ -141,6 +174,8 @@ def main() -> int:
                 style,
                 str(weight),
                 str(CJK_SCALE),
+                LATIN_CENTER_SAMPLE,
+                CJK_CENTER_SAMPLE,
             ],
             cwd=ROOT,
             stdout=subprocess.PIPE,
